@@ -57,7 +57,7 @@ En ligne, la configuration passe par des **variables d'environnement** (pas beso
 | `INTERVAL_SECONDS` | `120` |
 | `MENTION` | `@everyone` |
 | `MAX_RENT_EUR` | `600` (facultatif) |
-| `ZONES` | `Paris` ou `Paris;Petite couronne;Ile-de-France` |
+| `ZONES` | `Paris;Grenoble` (défaut) ou `Paris;Grenoble;Petite couronne;Ile-de-France` |
 | `DATA_DIR` | dossier persistant pour l'historique (`/data` dans Docker) |
 
 > Choisis toujours une région **Europe** (Paris/Francfort/Amsterdam) : le site du CROUS peut bloquer certaines IP hors d'Europe.
