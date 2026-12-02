@@ -1,0 +1,26 @@
+{
+  "discord_webhook_url": "https://discord.com/api/webhooks/XXXXXXXX/YYYYYYYY",
+  "interval_seconds": 120,
+  "mention": "@everyone",
+  "max_rent_eur": null,
+  "zones": [
+    {
+      "name": "Paris",
+      "enabled": true,
+      "bounds": { "west": 2.224122, "north": 48.902156, "east": 2.4697602, "south": 48.8155755 },
+      "postal_code_prefixes": ["75"]
+    },
+    {
+      "name": "Petite couronne (92, 93, 94)",
+      "enabled": false,
+      "bounds": { "west": 2.1457, "north": 48.9718, "east": 2.6176, "south": 48.7232 },
+      "postal_code_prefixes": ["92", "93", "94"]
+    },
+    {
+      "name": "Ile-de-France",
+      "enabled": false,
+      "bounds": { "west": 1.4462, "north": 49.2415, "east": 3.5590, "south": 48.1201 },
+      "postal_code_prefixes": []
+    }
+  ]
+}
