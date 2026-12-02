@@ -44,6 +44,19 @@
       ]
     },
     {
+      "name": "Nice",
+      "enabled": true,
+      "bounds": {
+        "west": 7.17,
+        "north": 43.76,
+        "east": 7.33,
+        "south": 43.64
+      },
+      "postal_code_prefixes": [
+        "06"
+      ]
+    },
+    {
       "name": "Petite couronne (92, 93, 94)",
       "enabled": false,
       "bounds": {
