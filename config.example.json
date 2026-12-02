@@ -18,6 +18,19 @@
       ]
     },
     {
+      "name": "Guyancourt / Saint-Quentin / Versailles",
+      "enabled": true,
+      "bounds": {
+        "west": 1.94,
+        "north": 48.83,
+        "east": 2.21,
+        "south": 48.72
+      },
+      "postal_code_prefixes": [
+        "78"
+      ]
+    },
+    {
       "name": "Grenoble",
       "enabled": true,
       "bounds": {

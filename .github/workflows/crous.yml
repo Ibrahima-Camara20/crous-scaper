@@ -28,7 +28,7 @@ jobs:
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
           MENTION: ${{ vars.MENTION || '@everyone' }}
-          ZONES: ${{ vars.ZONES || 'Paris;Grenoble' }}
+          ZONES: ${{ vars.ZONES || 'Paris;Guyancourt;Grenoble' }}
           MAX_RENT_EUR: ${{ vars.MAX_RENT_EUR }}
           DATA_DIR: state
           PYTHONIOENCODING: utf-8
