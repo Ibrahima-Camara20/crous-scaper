@@ -44,16 +44,42 @@
       ]
     },
     {
-      "name": "Nice",
+      "name": "Saclay / Orsay / Palaiseau / Massy",
       "enabled": true,
       "bounds": {
-        "west": 7.17,
-        "north": 43.76,
-        "east": 7.33,
-        "south": 43.64
+        "west": 2.05,
+        "north": 48.76,
+        "east": 2.32,
+        "south": 48.66
       },
       "postal_code_prefixes": [
-        "06"
+        "91"
+      ]
+    },
+    {
+      "name": "Sud 92 (Meudon, Clamart, Sevres, Boulogne, Chatenay, Antony)",
+      "enabled": true,
+      "bounds": {
+        "west": 2.14,
+        "north": 48.85,
+        "east": 2.33,
+        "south": 48.73
+      },
+      "postal_code_prefixes": [
+        "92"
+      ]
+    },
+    {
+      "name": "Rambouillet",
+      "enabled": true,
+      "bounds": {
+        "west": 1.76,
+        "north": 48.68,
+        "east": 1.88,
+        "south": 48.61
+      },
+      "postal_code_prefixes": [
+        "78"
       ]
     },
     {
