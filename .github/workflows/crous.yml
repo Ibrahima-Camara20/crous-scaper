@@ -44,4 +44,21 @@ jobs:
           elif [ $(( $(date +%s) - $(git log -1 --format=%ct) )) -gt $((45*86400)) ]; then
             git commit --allow-empty -m "keepalive [skip ci]"
           fi
-          git push || (git pull --rebase && git push)
+          # Si un autre lancement a pousse entre-temps : on fusionne les deux historiques
+          # (union des logements vus) au lieu d'echouer sur un conflit.
+          for i in 1 2 3 4 5; do
+            git push && exit 0
+            cp state/seen.json /tmp/mine.json
+            git fetch -q origin main && git reset -q --hard origin/main
+            python - <<'EOF'
+          import json
+          a = json.load(open("/tmp/mine.json")); b = json.load(open("state/seen.json"))
+          for k, v in a.items():
+              b[k] = max(v, b.get(k, 0))
+          json.dump(b, open("state/seen.json", "w"), indent=2)
+          EOF
+            git add -f state/seen.json
+            git diff --cached --quiet || git commit -q -m "maj logements vus [skip ci]"
+            sleep $((RANDOM % 5 + 1))
+          done
+          exit 1
