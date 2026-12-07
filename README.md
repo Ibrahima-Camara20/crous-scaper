@@ -86,10 +86,10 @@ GitHub lance le bot toutes les ~5 minutes sur ses serveurs. Rien à installer.
 Limites : délai de 5 à 15 min entre deux vérifications (GitHub retarde parfois les tâches planifiées),
 et les serveurs GitHub sont aux USA (si le CROUS les bloque, le job sera rouge → passe à l'option 2).
 
-#### ⚡ Garantir une vérification toutes les 2-3 min avec GitHub (gratuit, sans carte)
+#### ⚡ Garantir une vérification toutes les 5 min avec GitHub (gratuit, sans carte)
 
 Les tâches planifiées de GitHub sont souvent en retard, mais un lancement **déclenché de l'extérieur**
-démarre tout de suite (~30-40 s). On utilise donc le site gratuit **cron-job.org** pour lancer le bot toutes les 2 min :
+démarre tout de suite (~30-40 s). On utilise donc le site gratuit **cron-job.org** pour lancer le bot toutes les 5 min (plus souvent, GitHub risque de limiter le workflow) :
 
 1. GitHub → photo de profil → **Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token**
    - *Repository access* : **Only select repositories** → ton dépôt du bot
@@ -98,7 +98,7 @@ démarre tout de suite (~30-40 s). On utilise donc le site gratuit **cron-job.or
    - Copie le token (`github_pat_...`).
 2. Crée un compte sur https://cron-job.org → **Create cronjob** :
    - URL : `https://api.github.com/repos/<ton-pseudo>/<ton-depot>/actions/workflows/crous.yml/dispatches`
-   - Planning : **toutes les 2 minutes**
+   - Planning : **toutes les 5 minutes**
    - Onglet **Advanced** :
      - Méthode : **POST**
      - Headers :
