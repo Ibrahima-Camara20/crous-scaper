@@ -31,6 +31,9 @@ DEFAULT_CONFIG_FILE = HERE / "config.example.json"
 DATA_DIR = Path(os.environ.get("DATA_DIR", HERE))
 DATA_DIR.mkdir(parents=True, exist_ok=True)
 SEEN_FILE = DATA_DIR / "seen.json"
+STATUS_FILE = DATA_DIR / "status.json"  # suivi des pannes du site CROUS
+# Delai avant de prevenir sur Discord que le site est en panne (evite les alertes sur un 503 passager).
+DOWN_ALERT_AFTER_SECONDS = 15 * 60
 
 OCCUPATION_LABELS = {"alone": "Seul", "couple": "Couple", "house_sharing": "Colocation"}
 
@@ -86,11 +89,49 @@ def save_seen(seen: dict) -> None:
     tmp.replace(SEEN_FILE)
 
 
+def load_status() -> dict:
+    if STATUS_FILE.exists():
+        try:
+            return json.loads(STATUS_FILE.read_text(encoding="utf-8"))
+        except json.JSONDecodeError:
+            pass
+    return {}
+
+
+def save_status(status: dict) -> None:
+    if not status:
+        STATUS_FILE.unlink(missing_ok=True)
+        return
+    STATUS_FILE.write_text(json.dumps(status, indent=2), encoding="utf-8")
+
+
 # --------------------------------------------------------------------------- scraping
+class SiteDown(Exception):
+    """Le site CROUS est en maintenance / indisponible (502, 503, 504, coupure reseau)."""
+
+
+def _get(url: str, **kw) -> requests.Response:
+    return _request("GET", url, **kw)
+
+
+def _post(url: str, **kw) -> requests.Response:
+    return _request("POST", url, **kw)
+
+
+def _request(method: str, url: str, **kw) -> requests.Response:
+    try:
+        r = session.request(method, url, **kw)
+    except (requests.ConnectionError, requests.Timeout) as e:
+        raise SiteDown(f"site injoignable ({e.__class__.__name__})") from e
+    if r.status_code in (502, 503, 504):
+        raise SiteDown(f"HTTP {r.status_code}")
+    r.raise_for_status()
+    return r
+
+
 def get_tool_id() -> int:
     """L'identifiant de l'outil change chaque annee universitaire : on le recupere dynamiquement."""
-    r = session.get(f"{BASE_URL}/api/global/context", timeout=20)
-    r.raise_for_status()
+    r = _get(f"{BASE_URL}/api/global/context", timeout=20)
     return int(r.json()["tools"]["currentSchoolYear"]["id"])
 
 
@@ -118,8 +159,7 @@ def search_zone(tool_id: int, zone: dict) -> list[dict]:
             "adaptedPmr": False,
             "toolMechanism": "flow",
         }
-        r = session.post(f"{BASE_URL}/api/fr/search/{tool_id}", json=payload, timeout=30)
-        r.raise_for_status()
+        r = _post(f"{BASE_URL}/api/fr/search/{tool_id}", json=payload, timeout=30)
         res = r.json()["results"]
         batch = res.get("items", [])
         items.extend(batch)
@@ -233,6 +273,40 @@ def check_once(cfg: dict, seen: dict) -> None:
     save_seen(seen)
 
 
+def site_down(cfg: dict, reason: str) -> None:
+    """Note le debut de la panne ; previent Discord une seule fois si elle dure."""
+    status = load_status()
+    now = time.time()
+    status.setdefault("down_since", now)
+    if not status.get("down_notified") and now - status["down_since"] >= DOWN_ALERT_AFTER_SECONDS:
+        try:
+            send_discord(cfg["discord_webhook_url"],
+                         f"⚠️ Le site du CROUS est indisponible ({reason}). "
+                         "Le bot continue de verifier et te previendra quand il sera de retour.")
+            status["down_notified"] = True
+        except Exception:
+            log.exception("Impossible de prevenir Discord de la panne.")
+    save_status(status)
+
+
+def site_up(cfg: dict) -> None:
+    """Si le site etait en panne, efface l'etat et previent Discord qu'il est revenu."""
+    status = load_status()
+    if not status:
+        return
+    if status.get("down_notified"):
+        minutes = int((time.time() - status.get("down_since", time.time())) / 60)
+        duree = f"{minutes // 60}h{minutes % 60:02d}" if minutes >= 60 else f"{minutes} min"
+        try:
+            send_discord(cfg["discord_webhook_url"],
+                         f"✅ Le site du CROUS est de nouveau accessible (panne d'environ {duree}). "
+                         "La surveillance des logements reprend.")
+        except Exception:
+            log.exception("Impossible de prevenir Discord du retour du site.")
+    log.info("Site CROUS de nouveau accessible.")
+    save_status({})
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Notifications Discord des logements CROUS")
     parser.add_argument("--once", action="store_true", help="une seule verification")
@@ -255,6 +329,10 @@ def main() -> None:
     while True:
         try:
             check_once(cfg, seen)
+            site_up(cfg)
+        except SiteDown as e:  # maintenance CROUS : pas une erreur du bot
+            log.warning("Site CROUS indisponible (%s) - nouvel essai plus tard.", e)
+            site_down(cfg, str(e))
         except Exception as e:  # on ne plante jamais la boucle
             log.exception("Erreur pendant la verification : %s", e)
             if args.once:

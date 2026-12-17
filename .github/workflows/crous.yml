@@ -38,7 +38,7 @@ jobs:
         run: |
           git config user.name "crous-bot"
           git config user.email "crous-bot@users.noreply.github.com"
-          git add -f state/seen.json
+          git add -f -A state/seen.json state/status.json 2>/dev/null || git add -f state/seen.json
           if ! git diff --cached --quiet; then
             git commit -m "maj logements vus [skip ci]"
           elif [ $(( $(date +%s) - $(git log -1 --format=%ct) )) -gt $((45*86400)) ]; then
@@ -49,7 +49,10 @@ jobs:
           for i in 1 2 3 4 5; do
             git push && exit 0
             cp state/seen.json /tmp/mine.json
+            cp state/status.json /tmp/status.json 2>/dev/null || rm -f /tmp/status.json
             git fetch -q origin main && git reset -q --hard origin/main
+            # l'etat de panne le plus recent est celui de ce lancement
+            if [ -f /tmp/status.json ]; then cp /tmp/status.json state/status.json; else rm -f state/status.json; fi
             python - <<'EOF'
           import json
           a = json.load(open("/tmp/mine.json")); b = json.load(open("state/seen.json"))
@@ -57,7 +60,7 @@ jobs:
               b[k] = max(v, b.get(k, 0))
           json.dump(b, open("state/seen.json", "w"), indent=2)
           EOF
-            git add -f state/seen.json
+            git add -f -A state/seen.json state/status.json 2>/dev/null || git add -f state/seen.json
             git diff --cached --quiet || git commit -q -m "maj logements vus [skip ci]"
             sleep $((RANDOM % 5 + 1))
           done
